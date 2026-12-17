@@ -125,4 +125,4 @@ static host.
 
 ## مجوز
 
-[MIT](LICENSE)
+این پروژه تحت مجوز [GNU General Public License v2.0](LICENSE) منتشر شده است.
