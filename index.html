@@ -8,7 +8,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="کارنامه Pro؛ ابزار مدیریت و تحلیل کارنامه و آزمون‌ها">
-<meta name="application-version" content="1.0.0">
+<meta name="application-version" content="1.1.0">
 <meta name="theme-color" content="#111827">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -647,6 +647,14 @@ img,canvas,svg{max-width:100%}
 .er{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px;margin:8px 0;border:1px solid var(--line2);border-radius:14px;background:var(--surface)}
 .er.done{opacity:.6}.er-top,.er-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.er-tags{margin-top:6px}
 .er-p{margin-top:6px;font-size:.88rem;color:var(--ink2);white-space:pre-wrap;line-height:1.8}
+.ana-panel{margin:0 0 18px;padding:16px;border:1px solid var(--line2);border-radius:16px;background:var(--sunk)}
+.ana-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.ana-card{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ana-card b{font-size:1.15rem}.ana-up{color:var(--ok)}.ana-down{color:var(--bad)}
+.cause-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cause-chip{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:700}
+.cause-chip.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.er-lesson{margin-top:8px;min-height:42px}
 .tag{font-size:.78rem;padding:2px 10px;border-radius:999px;background:var(--acc-soft);color:var(--ink)}.tag.r{background:var(--bad-soft)}.tag.mut{background:var(--mute);color:var(--ink2)}
 @media(max-width:640px){.er{grid-template-columns:1fr}.er>.btn{justify-self:start}}
 
@@ -684,7 +692,7 @@ const qcls=a=>'q s-'+a.s+(a.f?' flg':'')+((a.t||a.td||a.comment)?' hd':'');
 const PENS=[{v:1/3,k:'pen_3',f:'⅓'},{v:1/4,k:'pen_4',f:'¼'},{v:0,k:'pen_0',f:'0'}];
 const KEY='karnameh_pro.v2';
 
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.1.0';
 const BK_KEY='karnameh_pro.backup',DRAFT_KEY='karnameh_pro.draft';
 let storageOk=true,MIGRATED=false,cver=0,_ps=null;
 function mkid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -1005,7 +1013,7 @@ function renderExamRow(e){
       ${r.groups.length>1?`<div class="bd-row ${cf?'cf':''}" style="font-weight:800;background:var(--surface-hi)"><span>${t('total_line')}</span><span class="c">${nf(r.c)}</span><span class="w">${nf(r.w)}</span><span class="b">${nf(r.b)}</span><b>${pctf(r.pct)}</b>${cf?`<b style="color:var(--ok)">${pctf(r.pctNoPenalty)}</b>`:''}</div>`:''}</div>
       ${e.mode==='detail'?`<div class="strip">${e.answers.slice(0,e.total).map((a,i)=>`<i class="${a.s==='b'?'':a.s} ${a.f?'f':''}" title="${nf(i+1)}"></i>`).join('')}</div>`:''}
       <div class="field"><label>${t('note')}</label><textarea data-enote="${e.id}" placeholder="${t('note_ph')}">${esc(e.note||'')}</textarea></div>
-      <div class="row"><button class="btn sm" data-a="edit" data-id="${e.id}">${t('edit')}</button><button class="btn sm" data-a="rep-pdf" data-id="${e.id}">گزارش PDF</button><button class="btn sm" data-a="rep-md" data-id="${e.id}">گزارش Markdown</button>${e.mode==='detail'?`<button class="btn sm ghost" data-nav="errors">${t('open_err')}</button>`:''}<button class="btn sm danger" data-a="del" data-id="${e.id}" style="margin-inline-start:auto">${t('del')}</button></div>
+      <div class="row"><button class="btn sm" data-a="edit" data-id="${e.id}">${t('edit')}</button><button class="btn sm" data-a="rep-pdf" data-id="${e.id}">گزارش PDF</button><button class="btn sm" data-a="rep-md" data-id="${e.id}">گزارش Markdown</button><button class="btn sm" data-a="dl-img" data-id="${e.id}">دانلود عکس نتایج خام</button><button class="btn sm" data-a="copy-summary" data-id="${e.id}">کپی خلاصه تحلیل برای Muse</button>${e.mode==='detail'?`<button class="btn sm ghost" data-nav="errors">${t('open_err')}</button>`:''}<button class="btn sm danger" data-a="del" data-id="${e.id}" style="margin-inline-start:auto">${t('del')}</button></div>
     </div>`;
   }
   return`<article class="ex ${open?'open':''}"><button class="ex-head" data-open="${e.id}" aria-expanded="${open}">
@@ -1323,7 +1331,7 @@ function openQ(get,after,title,done){
 }
 
 /* mistake log */
-let EF={limit:80,lsig:'',w:true,b:false,f:true,exam:'',subj:'',topic:'',reason:'',rev:'all',q:'',group:'exam'};
+let EF={limit:80,lsig:'',w:true,b:true,f:true,exam:'',subj:'',topic:'',reason:'',rev:'all',q:'',group:'exam'};
 function errBase(){
   const out=[];
   sortedExams().reverse().forEach(e=>{
@@ -1357,7 +1365,9 @@ function errRow({e,i,a,subj}){
     <label class="chk"><input type="checkbox" data-rev="${id}" ${a.d?'checked':''}><span>مرور شد</span></label>
     <div class="er-main"><div class="er-top"><b>سؤال ${nf(i+1)}</b><span class="st s-${a.s}">${t(a.s==='w'?'wrong':a.s==='c'?'correct':'blank')}</span>${a.f?'<span class="star">⚑</span>':''}<span class="hint">${esc(subj)}${EF.group!=='exam'?' · '+esc(e.name):''}</span></div>
     <div class="er-tags">${a.t?`<span class="tag">${esc(a.t)}</span>`:'<span class="tag mut">مبحث ثبت نشده</span>'}${a.r?`<span class="tag r">${esc(rLabel(a.r))}</span>`:''}</div>
-    ${a.td?`<p class="er-p"><b>تعریف مبحث:</b> ${esc(a.td)}</p>`:''}${a.comment?`<p class="er-p"><b>یادداشت:</b> ${esc(a.comment)}</p>`:''}</div>
+    ${a.td?`<p class="er-p"><b>تعریف مبحث:</b> ${esc(a.td)}</p>`:''}
+    <div class="cause-chips">${[['careless','بی‌دقتی'],['concept','بلد نبودم'],['time','کمبود وقت'],['misread','دام سؤال']].map(([k,l])=>`<button class="cause-chip ${a.r===k||(k==='misread'&&a.r==='guess')?'on':''}" data-cause="${id}" data-v="${k}">${l}</button>`).join('')}</div>
+    <input class="er-lesson" data-elesson="${id}" value="${esc(a.comment||'')}" placeholder="نکته و درس این سؤال برای دفعه بعد…"></div>
     <button class="btn sm" data-a="edit-q" data-ref="${id}">ویرایش</button></div>`;
 }
 function errList(){
@@ -1380,6 +1390,7 @@ function renderErrors(){
   return`<div class="err-box">
     <div class="row" style="justify-content:space-between;margin-bottom:14px"><div><p class="eyebrow">${t('open_err')}</p><h1>دفترچه اشتباهات</h1></div>
       <div class="chips" style="border:0;margin:0;padding:0">${[['w','غلط‌ها'],['b','نزده‌ها'],['f','نشان‌دار برای مرور']].map(([k,l])=>`<button class="chip ${EF[k]?'on':''}" data-eft="${k}">${l}</button>`).join('')}</div></div>
+    ${analysisPanel()}
     <div class="ef-grid">
       ${sel('exam','آزمون',opt('','همه',EF.exam)+exams.map(e=>opt(e.id,e.name,EF.exam)).join(''))}
       ${sel('subj','درس',opt('','همه',EF.subj)+subs.map(x=>opt(x,x,EF.subj)).join(''))}
@@ -1391,6 +1402,91 @@ function renderErrors(){
     <div class="chips" style="margin:6px 0 16px"><span class="hint">دسته‌بندی بر اساس:</span>${[['exam','آزمون'],['subject','درس'],['topic','مبحث'],['reason','علت']].map(([k,l])=>`<button class="chip ${EF.group===k?'on':''}" data-egroup="${k}">${l}</button>`).join('')}</div>
     ${dist.length?`<section style="margin-bottom:24px;padding:16px;background:var(--sunk);border-radius:14px"><h3 style="margin-bottom:12px">${t('reasons_dist')}</h3><div style="display:grid;gap:8px">${dist.map(x=>`<div class="row" style="font-size:.85rem"><span style="width:140px">${esc(rLabel(x.r))}</span><div class="thin" style="flex:1"><span style="width:${x.n/mx*100}%;background:var(--bad)"></span></div><b>${nf(x.n)}</b></div>`).join('')}</div></section>`:''}
     <div id="elist">${errList()}</div></div>`;
+}
+
+
+/* exam analysis for دفتر خطا + raw results image */
+const CAUSE4=[['careless','بی‌دقتی'],['concept','بلد نبودم'],['time','کمبود وقت'],['misread','دام سؤال']];
+const cause4=a=>!a.r?'':a.r==='guess'?'misread':a.r==='calc'?'careless':a.r==='forgot'?'concept':a.r;
+function prevExam(e){const ex=sortedExams(),i=ex.findIndex(x=>x.id===e.id);return i>0?ex[i-1]:null}
+function analysisExam(){return S.exams.find(x=>x.id===EF.exam)||[...sortedExams()].reverse().find(x=>x.mode==='detail')||[...sortedExams()].pop()}
+function priorities(e){
+  const r=compute(e);
+  return r.groups.map(g=>({...g,score:(g.w*2+g.b)+(g.pct<50?10:0)})).sort((a,b)=>b.score-a.score);
+}
+function analysisSummary(e){
+  const r=compute(e),pv=prevExam(e),pr=pv?compute(pv):null;
+  const L=[`تحلیل آزمون «${e.name}» (${dateF(e.date)})`,`درصد کل: ${pctf(r.pct)} — درست ${nf(r.c)}، غلط ${nf(r.w)}، نزده ${nf(r.b)} از ${nf(r.n)}`];
+  if(pr)L.push(`نسبت به آزمون قبل («${pv.name}» ${pctf(pr.pct)}): ${sgn(r.pct-pr.pct)} واحد درصد`);
+  L.push('','درس‌ها (درست/غلط/نزده — درصد — تغییر نسبت به قبل):');
+  r.groups.forEach(g=>{const pg=pr&&pr.groups.find(x=>x.name===g.name);L.push(`- ${g.name}: ${nf(g.c)}/${nf(g.w)}/${nf(g.b)} — ${pctf(g.pct)}${pg?` (${sgn(g.pct-pg.pct)})`:''}`)});
+  if(e.mode==='detail'&&Array.isArray(e.answers)){
+    const o=owners(e),items=e.answers.slice(0,e.total).map((a,i)=>({a,i,subj:o[i]>=0?((e.ranges[o[i]].name||'').trim()||'—'):t('other')})).filter(x=>x.a.s!=='c');
+    const cc={};items.forEach(x=>{const k=cause4(x.a)||'none';cc[k]=(cc[k]||0)+1});
+    L.push('','علت خطاها: '+[...CAUSE4.map(([k,l])=>`${l} ${nf(cc[k]||0)}`),`بدون علت ${nf(cc.none||0)}`].join('، '));
+    const bySub={};items.forEach(x=>{(bySub[x.subj]=bySub[x.subj]||[]).push(x)});
+    L.push('','غلط‌ها و نزده‌ها به تفکیک درس:');
+    Object.entries(bySub).forEach(([subj,xs])=>{L.push(`## ${subj}`);xs.forEach(({a,i})=>L.push(`- سؤال ${nf(i+1)} (${a.s==='w'?'غلط':'نزده'})${a.t?' · '+a.t:''} · علت: ${cause4(a)?CAUSE4.find(c=>c[0]===cause4(a))[1]:'ثبت نشده'}${a.comment?' · نکته: '+a.comment:''}${a.d?' · مرور شده':''}`))});
+  }
+  L.push('','اولویت‌های هفته بعد: '+priorities(e).slice(0,3).map(g=>`${g.name} (${pctf(g.pct)}، ${nf(g.w)} غلط، ${nf(g.b)} نزده)`).join('، '));
+  if((e.note||'').trim())L.push('','یادداشت آزمون: '+e.note.trim());
+  return L.join('\n');
+}
+function analysisPanel(){
+  const e=analysisExam();if(!e)return'';
+  const r=compute(e),pv=prevExam(e),pr=pv?compute(pv):null;
+  const cc={};if(e.mode==='detail')(e.answers||[]).forEach(a=>{if(a&&a.s!=='c'){const k=cause4(a)||'none';cc[k]=(cc[k]||0)+1}});
+  const pri=priorities(e).slice(0,3);
+  return`<section class="ana-panel">
+    <div class="row" style="justify-content:space-between"><div><h2>تحلیل آزمون: ${esc(e.name)}</h2><p class="hint">${dateF(e.date)} · درصد کل ${pctf(r.pct)}${pr?` · نسبت به آزمون قبل <b class="${r.pct>=pr.pct?'ana-up':'ana-down'}">${sgn(r.pct-pr.pct)}</b>`:''}</p></div>
+    <div class="row"><button class="btn sm" data-a="dl-img" data-id="${e.id}">دانلود عکس نتایج خام</button><button class="btn sm primary" data-a="copy-summary" data-id="${e.id}">کپی خلاصه تحلیل برای Muse</button></div></div>
+    <div class="ana-grid">${r.groups.map(g=>{const pg=pr&&pr.groups.find(x=>x.name===g.name),d=pg?g.pct-pg.pct:null;return`<div class="ana-card"><div class="hint">${esc(g.name)}</div><b>${pctf(g.pct)}</b> ${d==null?'':`<span class="${d>=0?'ana-up':'ana-down'}">${sgn(d)}</span>`}<div class="hint">درست ${nf(g.c)} · غلط ${nf(g.w)} · نزده ${nf(g.b)}</div></div>`}).join('')}</div>
+    <p><b>علت خطاها:</b> ${CAUSE4.map(([k,l])=>`${l} ${nf(cc[k]||0)}`).join(' · ')} · بدون علت ${nf(cc.none||0)}</p>
+    <p style="margin-top:6px"><b>اولویت هفته بعد:</b> ${pri.map(g=>`${esc(g.name)} (${pctf(g.pct)})`).join('، ')}</p>
+    <p class="hint" style="margin-top:6px">برای هر سؤال پایین، علت را با یک ضربه انتخاب کن و نکته‌اش را بنویس؛ بعد خلاصه را کپی کن و برای Muse بفرست.</p>
+  </section>`;
+}
+function downloadRawImage(e){
+  const r=compute(e),W=1080,rows=r.groups.length,rowH=74,per=20;
+  const cells=e.mode==='detail'&&Array.isArray(e.answers)?e.answers.slice(0,e.total).map(a=>a.s):r.groups.flatMap(g=>[...Array(g.c).fill('c'),...Array(g.w).fill('w'),...Array(g.b).fill('b')]);
+  const gridRows=Math.max(1,Math.ceil(cells.length/per)),H=430+(rows+2)*rowH+gridRows*44+90;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const grad=x.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#232838');grad.addColorStop(1,'#171b26');x.fillStyle=grad;x.fillRect(0,0,W,H);
+  x.fillStyle='#f3f5fb';x.textAlign='right';x.font='800 46px Vazirmatn,Tahoma,sans-serif';
+  x.fillText(e.name||'آزمون',W-56,86);
+  x.font='600 30px Vazirmatn,Tahoma,sans-serif';x.fillStyle='#aeb6c9';x.fillText(dateF(e.date),W-56,136);
+  x.textAlign='left';x.font='900 64px Vazirmatn,Tahoma,sans-serif';x.fillStyle='#7dd3fc';x.fillText(pctf(r.pct),56,150);
+  const bw=W-112,bx=56,by=190;x.fillStyle='#3a4157';x.beginPath();x.roundRect(bx,by,bw,22,11);x.fill();
+  x.fillStyle='#22c55e';x.beginPath();x.roundRect(bx,by,bw*Math.max(0,Math.min(1,r.c/Math.max(1,r.n))),22,11);x.fill();
+  x.fillStyle='#f87171';const ww=bw*(r.w/Math.max(1,r.n));x.beginPath();x.roundRect(bx+bw-ww,by,ww,22,11);x.fill();
+  x.font='600 27px Vazirmatn,Tahoma,sans-serif';x.fillStyle='#aeb6c9';x.textAlign='right';
+  x.fillText('اگر غلط‌ها را نزده بودم؟ '+pctf(r.pctNoPenalty),W-56,262);
+  const cols=[['درس',W-56,'right'],['درست',700,'center'],['غلط',560,'center'],['نزده',420,'center'],['درصد واقعی',190,'center']];
+  let y=330;x.font='700 30px Vazirmatn,Tahoma,sans-serif';x.fillStyle='#aeb6c9';
+  cols.forEach(([h,cx,al])=>{x.textAlign=al;x.fillText(h,cx,y)});y+=26;
+  const drawRow=(name,c,w,b,pct,bold)=>{
+    if(bold){x.fillStyle='#2b3350';x.beginPath();x.roundRect(36,y-8,W-72,rowH-8,14);x.fill()}
+    x.font=(bold?'800':'600')+' 34px Vazirmatn,Tahoma,sans-serif';
+    x.textAlign='right';x.fillStyle='#f3f5fb';x.fillText(name,W-56,y+42);
+    x.textAlign='center';x.fillStyle='#4ade80';x.fillText(nf(c),700,y+42);
+    x.fillStyle='#f87171';x.fillText(nf(w),560,y+42);
+    x.fillStyle='#cbd5e1';x.fillText(nf(b),420,y+42);
+    x.fillStyle='#f3f5fb';x.fillText(pctf(pct),190,y+42);
+    y+=rowH;
+  };
+  r.groups.forEach(g=>drawRow(g.name,g.c,g.w,g.b,g.pct,false));
+  drawRow(t('total_line'),r.c,r.w,r.b,r.pct,true);
+  y+=26;const cw=(W-112-(per-1)*8)/per;
+  cells.forEach((s,i)=>{const col=i%per,row=Math.floor(i/per),cx=W-56-(col+1)*cw-col*8,cy=y+row*44;
+    x.fillStyle=s==='c'?'#22c55e':s==='w'?'#f87171':'#454e66';x.beginPath();x.roundRect(cx,cy,cw,32,8);x.fill()});
+  x.textAlign='right';x.font='600 26px Vazirmatn,Tahoma,sans-serif';x.fillStyle='#8b94ab';
+  x.fillText('تحلیل و استراتژی آزمون',W-56,H-36);
+  cv.toBlob(bl=>{if(!bl)return toast('ساخت عکس ممکن نشد');const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download=('نتایج خام-'+(e.name||'آزمون')+'.png').replace(/[\\/:*?"<>|]/g,'-');document.body.appendChild(l);l.click();l.remove();toast('عکس نتایج خام دانلود شد')},'image/png');
+}
+async function copySummary(e){
+  const txt=analysisSummary(e);
+  try{await navigator.clipboard.writeText(txt);toast('خلاصه تحلیل کپی شد؛ برای Muse بفرست')}
+  catch(err){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('خلاصه تحلیل کپی شد')}catch(e2){toast('کپی ممکن نشد')}ta.remove()}
 }
 
 /* per-exam report (built only from that exam's recorded data) */
@@ -1670,11 +1766,14 @@ document.addEventListener('click',e=>{
   }
   const et=e.target.closest('[data-eft]');if(et){EF[et.dataset.eft]=!EF[et.dataset.eft];main.innerHTML=renderErrors();return}
   const eg=e.target.closest('[data-egroup]');if(eg){EF.group=eg.dataset.egroup;main.innerHTML=renderErrors();return}
+  const cz=e.target.closest('[data-cause]');if(cz){const[id,i]=cz.dataset.cause.split(':');const ex=S.exams.find(x=>x.id===id),a=ex&&ex.answers[+i];if(a){a.r=a.r===cz.dataset.v?undefined:cz.dataset.v;if(!a.r)delete a.r;persist();const l=$('#elist');if(l)l.innerHTML=errList();const p=main.querySelector('.ana-panel');if(p)p.outerHTML=analysisPanel()}return}
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=draft;
   switch(a){
     case'toggle-panels':{const close=!allPanelsCollapsed();DASH_PANELS.forEach(id=>close?collapsedPanels.add(id):collapsedPanels.delete(id));const y=window.scrollY;if(chart){chart.destroy();chart=null}if(examChart){examChart.destroy();examChart=null}main.innerHTML=renderDash();drawChart();drawExamChart();window.scrollTo({top:y});break;}
     case'counterfactual':counterfactualOpen.has(b.dataset.id)?counterfactualOpen.delete(b.dataset.id):counterfactualOpen.add(b.dataset.id);{const y=window.scrollY;if(chart){chart.destroy();chart=null}if(examChart){examChart.destroy();examChart=null}main.innerHTML=renderDash();drawChart();drawExamChart();window.scrollTo({top:y});}break;
     case'edit-q':{const[id,i]=b.dataset.ref.split(':');const ex=S.exams.find(x=>x.id===id);if(ex&&ex.answers[+i])openQ(()=>ex.answers[+i],()=>persistSoon(),`${ex.name} · سؤال ${nf(+i+1)}`,()=>{flushPersist();const l=$('#elist');if(l)l.innerHTML=errList()});break}
+    case'dl-img':{const ex=S.exams.find(x=>x.id===b.dataset.id);if(ex)downloadRawImage(ex);break}
+    case'copy-summary':{const ex=S.exams.find(x=>x.id===b.dataset.id);if(ex)copySummary(ex);break}
     case'rep-pdf':{const ex=S.exams.find(x=>x.id===b.dataset.id);if(ex)printHTML(toHTML(reportModel(ex)));break}
     case'rep-md':{const ex=S.exams.find(x=>x.id===b.dataset.id);if(ex)downloadText(toMD(reportModel(ex)),'گزارش-'+ex.name+'.md','text/markdown');break}
     case'add-reason':{const v=($('#newreason').value||'').trim();if(!v)break;if(S.customReasons.some(x=>x.label===v)||Object.values(R_EXTRA).includes(v))return toast('این دسته از قبل وجود دارد.');S.customReasons.push({id:'x_'+mkid(),label:v});persist();render();break}
@@ -1708,6 +1807,7 @@ main.addEventListener('input',e=>{
     if(k==='count'&&d.subjects.length===1){d.total=el.value;const ti=main.querySelector('[data-f=total]');if(ti)ti.value=el.value}
     const n=int(s.count),c=int(s.c),w=int(s.w);const o=$('#sb-'+i);if(o)o.textContent=nf(Math.max(0,n-c-w));$('#sr-'+i).classList.toggle('bad',c+w>n);$('#summsg').textContent=sumMsg();updateLive();return}
   if(el.dataset.rng!=null){d.ranges[+el.dataset.rng][el.dataset.k]=el.value;$('#grid').innerHTML=renderGrid();updateLive();return}
+  if(el.dataset.elesson){const[id,i]=el.dataset.elesson.split(':');const ex=S.exams.find(x=>x.id===id);if(ex&&ex.answers[i]){ex.answers[i].comment=el.value;persistSoon()}return}
   if(el.dataset.ecomment){const[id,i]=el.dataset.ecomment.split(':');const ex=S.exams.find(x=>x.id===id);if(ex&&ex.answers[i]){ex.answers[i].comment=el.value;persistSoon()}return}
   if(el.dataset.enote){const ex=S.exams.find(x=>x.id===el.dataset.enote);if(ex){ex.note=el.value;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{persist();toast(t('notes_saved'))},600)}return}
   if(el.dataset.esearch!=null){EF.q=el.value;const l=$('#elist');if(l)l.innerHTML=errList();return}
