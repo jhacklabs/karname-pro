@@ -1014,7 +1014,7 @@ function renderExamRow(e){
       ${r.groups.length>1?`<div class="bd-row ${cf?'cf':''}" style="font-weight:800;background:var(--surface-hi)"><span>${t('total_line')}</span><span class="c">${nf(r.c)}</span><span class="w">${nf(r.w)}</span><span class="b">${nf(r.b)}</span><b>${pctf(r.pct)}</b>${cf?`<b style="color:var(--ok)">${pctf(r.pctNoPenalty)}</b>`:''}</div>`:''}</div>
       ${e.mode==='detail'?`<div class="strip">${e.answers.slice(0,e.total).map((a,i)=>`<i class="${a.s==='b'?'':a.s} ${a.f?'f':''}" title="${nf(i+1)}"></i>`).join('')}</div>`:''}
       <div class="field"><label>${t('note')}</label><textarea data-enote="${e.id}" placeholder="${t('note_ph')}">${esc(e.note||'')}</textarea></div>
-      <div class="row"><button class="btn sm" data-a="edit" data-id="${e.id}">${t('edit')}</button><button class="btn sm" data-a="rep-pdf" data-id="${e.id}">گزارش PDF</button><button class="btn sm" data-a="rep-md" data-id="${e.id}">گزارش Markdown</button><button class="btn sm" data-a="dl-img" data-id="${e.id}">دانلود عکس نتایج خام</button><button class="btn sm" data-a="copy-summary" data-id="${e.id}">کپی خلاصه تحلیل برای Muse</button>${e.mode==='detail'?`<button class="btn sm ghost" data-nav="errors">${t('open_err')}</button>`:''}<button class="btn sm danger" data-a="del" data-id="${e.id}" style="margin-inline-start:auto">${t('del')}</button></div>
+      <div class="row"><button class="btn sm" data-a="edit" data-id="${e.id}">${t('edit')}</button><button class="btn sm" data-a="rep-pdf" data-id="${e.id}">گزارش PDF</button><button class="btn sm" data-a="rep-md" data-id="${e.id}">گزارش Markdown</button><button class="btn sm" data-a="dl-img" data-id="${e.id}">دانلود عکس نتایج خام</button><button class="btn sm" data-a="copy-summary" data-id="${e.id}">کپی خلاصه تحلیل</button>${e.mode==='detail'?`<button class="btn sm ghost" data-nav="errors">${t('open_err')}</button>`:''}<button class="btn sm danger" data-a="del" data-id="${e.id}" style="margin-inline-start:auto">${t('del')}</button></div>
     </div>`;
   }
   return`<article class="ex ${open?'open':''}"><button class="ex-head" data-open="${e.id}" aria-expanded="${open}">
@@ -1440,11 +1440,11 @@ function analysisPanel(){
   const pri=priorities(e).slice(0,3);
   return`<section class="ana-panel">
     <div class="row" style="justify-content:space-between"><div><h2>تحلیل آزمون: ${esc(e.name)}</h2><p class="hint">${dateF(e.date)} · درصد کل ${pctf(r.pct)}${pr?` · نسبت به آزمون قبل <b class="${r.pct>=pr.pct?'ana-up':'ana-down'}">${sgn(r.pct-pr.pct)}</b>`:''}</p></div>
-    <div class="row"><button class="btn sm" data-a="dl-img" data-id="${e.id}">دانلود عکس نتایج خام</button><button class="btn sm primary" data-a="copy-summary" data-id="${e.id}">کپی خلاصه تحلیل برای Muse</button></div></div>
+    <div class="row"><button class="btn sm" data-a="dl-img" data-id="${e.id}">دانلود عکس نتایج خام</button><button class="btn sm primary" data-a="copy-summary" data-id="${e.id}">کپی خلاصه تحلیل</button></div></div>
     <div class="ana-grid">${r.groups.map(g=>{const pg=pr&&pr.groups.find(x=>x.name===g.name),d=pg?g.pct-pg.pct:null;return`<div class="ana-card"><div class="hint">${esc(g.name)}</div><b>${pctf(g.pct)}</b> ${d==null?'':`<span class="${d>=0?'ana-up':'ana-down'}">${sgn(d)}</span>`}<div class="hint">درست ${nf(g.c)} · غلط ${nf(g.w)} · نزده ${nf(g.b)}</div></div>`}).join('')}</div>
     <p><b>علت خطاها:</b> ${CAUSE4.map(([k,l])=>`${l} ${nf(cc[k]||0)}`).join(' · ')} · بدون علت ${nf(cc.none||0)}</p>
     <p style="margin-top:6px"><b>اولویت هفته بعد:</b> ${pri.map(g=>`${esc(g.name)} (${pctf(g.pct)})`).join('، ')}</p>
-    <p class="hint" style="margin-top:6px">برای هر سؤال پایین، علت را با یک ضربه انتخاب کن و نکته‌اش را بنویس؛ بعد خلاصه را کپی کن و برای Muse بفرست.</p>
+    <p class="hint" style="margin-top:6px">برای هر سؤال پایین، علت را با یک ضربه انتخاب کن و نکته‌اش را بنویس؛ بعد خلاصه را کپی کن.</p>
   </section>`;
 }
 function downloadRawImage(e){
@@ -1486,7 +1486,7 @@ function downloadRawImage(e){
 }
 async function copySummary(e){
   const txt=analysisSummary(e);
-  try{await navigator.clipboard.writeText(txt);toast('خلاصه تحلیل کپی شد؛ برای Muse بفرست')}
+  try{await navigator.clipboard.writeText(txt);toast('خلاصه تحلیل کپی شد')}
   catch(err){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('خلاصه تحلیل کپی شد')}catch(e2){toast('کپی ممکن نشد')}ta.remove()}
 }
 
