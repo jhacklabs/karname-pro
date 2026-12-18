@@ -1,5 +1,5 @@
-const CACHE_VERSION = 'karnameh-pro-v1.0.1';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-maskable.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
+const CACHE_VERSION = 'karnameh-pro-v1.1.1-icon';
+const APP_SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/icon-maskable.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
