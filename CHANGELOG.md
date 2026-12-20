@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.2.0
+
+- Tizhooshan scoring: when an aptitude (هوش) subject sits beside other subjects, the total is 50% aptitude + 50% academic subjects (coefficient-weighted within each part), with both components shown in the live result, exam card, analysis summary, report and raw-results image. Exams without هوش keep the previous weighted formula.
+- Service-worker cache bumped to `karnameh-pro-v1.2.0`.
+
 ## v1.0.0
 
 ### Data safety
